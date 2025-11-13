@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>Video Duration Helper</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #f4f4fb;
+      --card: #ffffff;
+      --primary: #5b3df5;
+      --primary-soft: rgba(91, 61, 245, 0.08);
+      --text-main: #222222;
+      --text-muted: #666666;
+      --border: #dddddd;
+      --danger: #e74c3c;
+      --radius-lg: 16px;
+      --radius-md: 10px;
+      --shadow-soft: 0 10px 30px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      background: var(--bg);
+      color: var(--text-main);
+    }
+
+    .app {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      margin-top: 0;
+      margin-bottom: 10px;
+      font-size: 26px;
+    }
+
+    .subtitle {
+      margin-top: 0;
+      margin-bottom: 20px;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-soft);
+      margin-bottom: 18px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-weight: 600;
+      font-size: 15px;
+    }
+
+    .badge {
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .col {
+      flex: 1;
+      min-width: 170px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      margin-bottom: 4px;
+      color: var(--text-muted);
+    }
+
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      background: #fafafa;
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 1px rgba(91, 61, 245, 0.25);
+      background: #ffffff;
+    }
+
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .result-box {
+      padding: 8px 10px;
+      border-radius: var(--radius-md);
+      background: #f7f7ff;
+      font-size: 13px;
+      border: 1px dashed rgba(91, 61, 245, 0.4);
+      min-height: 35px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .result-box span {
+      font-family: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, Monaco,
+        Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    .helper-text {
+      margin-top: 6px;
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .helper-text code {
+      background: #eee;
+      padding: 1px 4px;
+      border-radius: 4px;
+      font-size: 11px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th,
+    td {
+      padding: 6px 8px;
+      text-align: left;
+      border-bottom: 1px solid #f0f0f0;
+      vertical-align: middle;
+    }
+
+    thead th {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      background: #fafafa;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    tbody tr:nth-child(even) {
+      background: #fcfcff;
+    }
+
+    tbody tr:hover {
+      background: #f5f3ff;
+    }
+
+    .table-wrapper {
+      max-height: 360px;
+      overflow: auto;
+      border-radius: var(--radius-md);
+      border: 1px solid #eeeeff;
+    }
+
+    .btn {
+      border-radius: 999px;
+      border: none;
+      padding: 6px 14px;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--primary);
+      border: 1px solid rgba(91, 61, 245, 0.4);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--danger);
+      border: none;
+      padding-inline: 8px;
+      font-size: 12px;
+    }
+
+    .btn-sm {
+      padding: 4px 10px;
+      font-size: 12px;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .summary-item {
+      padding: 8px 10px;
+      border-radius: var(--radius-md);
+      background: #fafafa;
+      border: 1px solid #eeeeff;
+      font-size: 12px;
+    }
+
+    .summary-label {
+      color: var(--text-muted);
+      font-size: 11px;
+      margin-bottom: 2px;
+    }
+
+    .summary-value {
+      font-weight: 600;
+      font-family: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo;
+    }
+
+    .actions-row {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #fafafa;
+      border: 1px dashed #dddddd;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .error {
+      color: var(--danger);
+      font-size: 11px;
+      margin-top: 3px;
+    }
+
+    @media (max-width: 768px) {
+      body {
+        padding: 12px;
+      }
+
+      h1 {
+        font-size: 20px;
+      }
+
+      .card {
+        padding: 14px 12px;
+      }
+
+      th:nth-child(2),
+      td:nth-child(2) {
+        min-width: 130px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>Video Duration Helper</h1>
+    <p class="subtitle">
+      Alat kecil buat bantu hitung total detik semua video sebelum isi Google Form
+      (Video Duration in Seconds).
+    </p>
+
+    <!-- Converter -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Quick Converter</div>
+        <span class="badge">Converter</span>
+      </div>
+      <div class="row">
+        <div class="col">
+          <label>Durasi (format bebas)</label>
+          <input
+            id="conv-input"
+            type="text"
+            placeholder="contoh: 2:40 atau 1.49 atau 160"
+          />
+          <div class="helper-text">
+            Format yang didukung:
+            <code>mm:ss</code>,
+            <code>hh:mm:ss</code>,
+            <code>2.40</code> = 2m 40s,
+            atau <code>160</code> = 160 detik.
+          </div>
+        </div>
+        <div class="col">
+          <label>Hasil dalam detik</label>
+          <div class="result-box">
+            <span id="conv-seconds">0</span>
+            <small id="conv-seconds-label">detik</small>
+          </div>
+        </div>
+        <div class="col">
+          <label>Hasil dalam hh:mm:ss</label>
+          <div class="result-box">
+            <span id="conv-hms">00:00</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabel Video -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Daftar Video</div>
+        <span class="badge">Task / ClickUp</span>
+      </div>
+
+      <div class="helper-text">
+        Isi satu baris per video. Durasi bisa pakai format yang sama seperti di
+        converter. Kolom <b>Variations</b> bisa diisi berapa versi video (1, 2,
+        dll).
+      </div>
+
+      <div class="table-wrapper" id="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Video / Catatan</th>
+              <th>Durasi</th>
+              <th>Detik / Video</th>
+              <th>Variations</th>
+              <th>Total Detik (× Variations)</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="video-body">
+            <!-- baris akan di-generate dengan JS -->
+          </tbody>
+        </table>
+      </div>
+
+      <div class="actions-row">
+        <button class="btn btn-outline btn-sm" id="add-row-btn">+ Tambah baris</button>
+        <button class="btn btn-ghost btn-sm" id="clear-all-btn">Reset semua</button>
+      </div>
+
+      <div class="summary-grid">
+        <div class="summary-item">
+          <div class="summary-label">Total video</div>
+          <div class="summary-value" id="sum-videos">0</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-label">Total variations</div>
+          <div class="summary-value" id="sum-variations">0</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-label">Total detik (untuk diisi ke Google Form)</div>
+          <div class="summary-value" id="sum-seconds">0</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-label">Konversi ke mm:ss</div>
+          <div class="summary-value" id="sum-mmss">00:00</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-label">Konversi ke hh:mm:ss</div>
+          <div class="summary-value" id="sum-hhmmss">00:00:00</div>
+        </div>
+      </div>
+
+      <div class="actions-row">
+        <button class="btn btn-primary btn-sm" id="copy-total-btn">
+          Copy total detik
+        </button>
+      </div>
+
+      <div class="pill">
+        Tips: ambil <b>Total detik</b> di atas, lalu paste ke field
+        <i>Video Duration (IN SECONDS)</i> di Google Form.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==== Helper: parsing & formatting ====
+
+    function parseDurationToSeconds(raw) {
+      if (!raw) return 0;
+      let value = String(raw).trim();
+      if (!value) return 0;
+
+      // Normalize comma to dot
+      value = value.replace(",", ".");
+
+      // If only digits => treat as seconds
+      if (/^\d+$/.test(value)) {
+        return parseInt(value, 10);
+      }
+
+      // If contains ":" => mm:ss or hh:mm:ss
+      if (value.includes(":")) {
+        const parts = value.split(":").map((p) => parseInt(p.trim(), 10));
+        if (parts.some((n) => Number.isNaN(n))) return 0;
+
+        let h = 0,
+          m = 0,
+          s = 0;
+        if (parts.length === 2) {
+          [m, s] = parts;
+        } else if (parts.length === 3) {
+          [h, m, s] = parts;
+        } else {
+          return 0;
+        }
+
+        if (s < 0 || s > 59 || m < 0 || m > 59) return 0;
+        return h * 3600 + m * 60 + s;
+      }
+
+      // If contains "." => biasanya bentuk mm.ss (2.40 = 2m 40s)
+      if (value.includes(".")) {
+        const [minStr, secStr] = value.split(".");
+        const minutes = parseInt(minStr, 10);
+        if (Number.isNaN(minutes)) return 0;
+
+        if (secStr.length <= 2 && /^\d+$/.test(secStr)) {
+          const seconds = parseInt(secStr, 10);
+          if (seconds >= 0 && seconds <= 59) {
+            return minutes * 60 + seconds;
+          }
+        }
+
+        // fallback: treat as decimal minutes
+        const num = parseFloat(value);
+        if (Number.isNaN(num)) return 0;
+        return Math.round(num * 60);
+      }
+
+      // Unknown format
+      return 0;
+    }
+
+    function formatSecondsToHMS(totalSeconds, withHours = false) {
+      if (!Number.isFinite(totalSeconds) || totalSeconds <= 0) {
+        return withHours ? "00:00:00" : "00:00";
+      }
+      const sec = Math.floor(totalSeconds);
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+
+      const pad = (n) => String(n).padStart(2, "0");
+
+      if (!withHours && h === 0) {
+        return `${pad(m)}:${pad(s)}`;
+      }
+      return `${pad(h)}:${pad(m)}:${pad(s)}`;
+    }
+
+    // ==== Converter ====
+
+    const convInput = document.getElementById("conv-input");
+    const convSecondsEl = document.getElementById("conv-seconds");
+    const convHmsEl = document.getElementById("conv-hms");
+
+    function updateConverter() {
+      const seconds = parseDurationToSeconds(convInput.value);
+      convSecondsEl.textContent = seconds;
+      convHmsEl.textContent = formatSecondsToHMS(seconds, true);
+    }
+
+    convInput.addEventListener("input", updateConverter);
+
+    // ==== Tabel Video ====
+
+    const bodyEl = document.getElementById("video-body");
+    const addRowBtn = document.getElementById("add-row-btn");
+    const clearAllBtn = document.getElementById("clear-all-btn");
+    const copyTotalBtn = document.getElementById("copy-total-btn");
+
+    const sumVideosEl = document.getElementById("sum-videos");
+    const sumVariationsEl = document.getElementById("sum-variations");
+    const sumSecondsEl = document.getElementById("sum-seconds");
+    const sumMmssEl = document.getElementById("sum-mmss");
+    const sumHhmmssEl = document.getElementById("sum-hhmmss");
+
+    let rowIdCounter = 1;
+
+    function createRow() {
+      const tr = document.createElement("tr");
+      const rowId = rowIdCounter++;
+
+      tr.innerHTML = `
+        <td class="cell-index">${rowId}</td>
+        <td>
+          <input type="text" class="input-name" placeholder="misal: LFC Testimonial 1" />
+        </td>
+        <td>
+          <input type="text" class="input-duration" placeholder="contoh: 0:20 / 2.40 / 160" />
+        </td>
+        <td>
+          <span class="result-seconds">0</span>
+        </td>
+        <td>
+          <input type="number" min="1" value="1" class="input-variations" />
+        </td>
+        <td>
+          <span class="result-total-seconds">0</span>
+        </td>
+        <td>
+          <button class="btn btn-ghost btn-sm btn-delete" title="Hapus baris">&times;</button>
+        </td>
+      `;
+
+      return tr;
+    }
+
+    function addRow() {
+      const row = createRow();
+      bodyEl.appendChild(row);
+      recalcAll();
+    }
+
+    function clearAllRows() {
+      if (!confirm("Hapus semua baris?")) return;
+      bodyEl.innerHTML = "";
+      rowIdCounter = 1;
+      addRow();
+      recalcAll();
+    }
+
+    function recalcRow(tr) {
+      const durationInput = tr.querySelector(".input-duration");
+      const variationsInput = tr.querySelector(".input-variations");
+      const secondsSpan = tr.querySelector(".result-seconds");
+      const totalSpan = tr.querySelector(".result-total-seconds");
+
+      const seconds = parseDurationToSeconds(durationInput.value);
+      let variations = parseInt(variationsInput.value, 10);
+      if (!Number.isFinite(variations) || variations <= 0) variations = 1;
+
+      const total = seconds * variations;
+
+      secondsSpan.textContent = seconds;
+      totalSpan.textContent = total;
+    }
+
+    function recalcAll() {
+      const rows = Array.from(bodyEl.querySelectorAll("tr"));
+      let sumVideos = 0;
+      let sumVariations = 0;
+      let sumSeconds = 0;
+
+      rows.forEach((tr, index) => {
+        tr.querySelector(".cell-index").textContent = index + 1;
+        recalcRow(tr);
+
+        const durationInput = tr.querySelector(".input-duration");
+        const variationsInput = tr.querySelector(".input-variations");
+        const seconds = parseDurationToSeconds(durationInput.value);
+        let variations = parseInt(variationsInput.value, 10);
+        if (!Number.isFinite(variations) || variations <= 0) variations = 1;
+
+        if (durationInput.value.trim() !== "") {
+          sumVideos += 1;
+        }
+        sumVariations += variations;
+        sumSeconds += seconds * variations;
+      });
+
+      sumVideosEl.textContent = sumVideos;
+      sumVariationsEl.textContent = sumVariations;
+      sumSecondsEl.textContent = sumSeconds;
+      sumMmssEl.textContent = formatSecondsToHMS(sumSeconds, false);
+      sumHhmmssEl.textContent = formatSecondsToHMS(sumSeconds, true);
+    }
+
+    // Delegated listeners for table
+    bodyEl.addEventListener("input", (e) => {
+      if (
+        e.target.classList.contains("input-duration") ||
+        e.target.classList.contains("input-variations")
+      ) {
+        recalcAll();
+      }
+    });
+
+    bodyEl.addEventListener("click", (e) => {
+      if (e.target.classList.contains("btn-delete")) {
+        const tr = e.target.closest("tr");
+        tr.remove();
+        recalcAll();
+      }
+    });
+
+    addRowBtn.addEventListener("click", addRow);
+    clearAllBtn.addEventListener("click", clearAllRows);
+
+    copyTotalBtn.addEventListener("click", () => {
+      const totalSeconds = sumSecondsEl.textContent.trim();
+      if (!navigator.clipboard) {
+        alert("Clipboard tidak tersedia di browser ini.");
+        return;
+      }
+      navigator.clipboard
+        .writeText(totalSeconds)
+        .then(() => {
+          copyTotalBtn.textContent = "Copied!";
+          setTimeout(
+            () => (copyTotalBtn.textContent = "Copy total detik"),
+            1200
+          );
+        })
+        .catch(() => {
+          alert("Gagal menyalin ke clipboard.");
+        });
+    });
+
+    // Init
+    addRow();
+    updateConverter();
+  </script>
+</body>
+</html>
